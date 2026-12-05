@@ -3,6 +3,26 @@
 <title>米果 秋冬新品穿搭</title>
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100vw;height:100vh;object-fit:contain;display:block}</style>
 </head><body>
-<video id="v" src="aw1205.mp4?v=1080" autoplay muted loop playsinline controls></video>
-<script>const v=document.getElementById('v');v.muted=true;v.play().catch(()=>{});document.body.addEventListener('click',()=>{v.play();(document.documentElement.requestFullscreen||function(){}).call(document.documentElement)},{once:true})</script>
+<video id="v" src="aw1205.mp4" autoplay muted loop playsinline controls></video>
+<script>
+const v=document.getElementById('v');v.muted=true;
+const go=()=>{v.muted=true;const p=v.play();if(p)p.catch(()=>{})};
+// 無限輪迴：有些電視／瀏覽器不吃 loop，播完自己跳回開頭再播
+v.addEventListener('ended',()=>{v.currentTime=0;go()});
+// 卡住、出錯、被暫停 → 自己接著播；網路斷掉卡超過 2 分鐘才整頁重整
+let last=-1,stuck=0;
+setInterval(()=>{
+  if(v.error){location.reload();return}
+  if(v.paused||v.ended)go();
+  if(Math.abs(v.currentTime-last)<0.01){if(++stuck>=24)location.reload()}else stuck=0;
+  last=v.currentTime;
+},5000);
+v.addEventListener('error',()=>setTimeout(()=>location.reload(),3000));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
+// 不讓螢幕睡著（支援的瀏覽器才有）
+const lock=()=>{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};lock();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lock()});
+document.body.addEventListener('click',()=>{go();(document.documentElement.requestFullscreen||function(){}).call(document.documentElement)},{once:true});
+go();
+</script>
 </body></html>
