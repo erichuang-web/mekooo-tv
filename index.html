@@ -9,12 +9,12 @@ const v=document.getElementById('v');v.muted=true;
 const go=()=>{v.muted=true;const p=v.play();if(p)p.catch(()=>{})};
 // 無限輪迴：有些電視／瀏覽器不吃 loop，播完自己跳回開頭再播
 v.addEventListener('ended',()=>{v.currentTime=0;go()});
-// 卡住、出錯、被暫停 → 自己接著播；網路斷掉載不回來就整頁重整
+// 卡住、出錯、被暫停 → 自己接著播；網路斷掉卡超過 2 分鐘才整頁重整
 let last=-1,stuck=0;
 setInterval(()=>{
   if(v.error){location.reload();return}
   if(v.paused||v.ended)go();
-  if(Math.abs(v.currentTime-last)<0.01){if(++stuck>=6)location.reload()}else stuck=0;
+  if(Math.abs(v.currentTime-last)<0.01){if(++stuck>=24)location.reload()}else stuck=0;
   last=v.currentTime;
 },5000);
 v.addEventListener('error',()=>setTimeout(()=>location.reload(),3000));
